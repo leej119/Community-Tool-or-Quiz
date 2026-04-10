@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Care Load Calculator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #ece8de;
+      color: #222;
+      line-height: 1.5;
+    }
+
+    header, footer {
+      background-color: #d9d4c7;
+      padding: 16px;
+      text-align: center;
+      border-bottom: 1px solid #999;
+    }
+
+    footer {
+      border-top: 1px solid #999;
+      border-bottom: none;
+      margin-top: 30px;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .page {
+      display: none;
+      background: #f5f1e8;
+      border: 1px dashed #888;
+      padding: 20px;
+      min-height: 500px;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    .graybox {
+      border: 1px dashed #888;
+      padding: 16px;
+      margin: 16px 0;
+      background: #eee9de;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: 1px solid #555;
+      background: #d7d2c7;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #c9c3b7;
+    }
+
+    .question-card {
+      border: 1px solid #999;
+      padding: 16px;
+      margin-bottom: 20px;
+      background: #f7f3ea;
+    }
+
+    .circle-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0;
+      margin-top: 20px;
+      min-height: 180px;
+      position: relative;
+    }
+
+    .circle-option {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #b8b2a7;
+      border: 1px solid #666;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 12px;
+      cursor: pointer;
+      position: relative;
+      margin-left: -10px;
+      margin-right: -10px;
+      transition: 0.2s;
+    }
+
+    .circle-option:hover {
+      background: #a7a094;
+    }
+
+    .circle-option.selected {
+      background: #7e786f;
+      color: white;
+    }
+
+    .circle-option input {
+      display: none;
+    }
+
+    .progress-box {
+      margin: 20px 0;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 20px;
+      background: #d8d2c6;
+      border: 1px solid #777;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #8d867c;
+    }
+
+    .result-box {
+      padding: 16px;
+      border: 1px dashed #666;
+      background: #ece6da;
+      margin-top: 20px;
+    }
+
+    .high-load {
+      background-color: #d8d1c5;
+    }
+
+    .medium-load {
+      background-color: #eee9de;
+    }
+
+    .low-load {
+      background-color: #f7f4ed;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    select {
+      padding: 8px;
+      margin-top: 8px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    @media (max-width: 600px) {
+      .circle-option {
+        width: 100px;
+        height: 100px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Care Load Calculator</h1>
+    <p>A graybox</p>
+  </header>
+
+  <main>
+
+    <section id="page1" class="page active">
+      <h2>Page 1: Intro</h2>
+
+      <div class="graybox">
+        <p><strong>Who this is for:</strong> students, family members, friends, and collaborators who often find themselves managing tension, adjusting themselves, or trying to keep difficult conversations stable.</p>
+
+        <p><strong>Purpose:</strong> this tool helps users recognize whether they may be carrying a large share of emotional labor in polarized or tense everyday situations.</p>
+      </div>
+
+      <div class="graybox">
+        <label for="context"><strong>Where do these interactions usually happen?</strong></label><br>
+        <select id="context">
+          <option value="group projects">Group projects</option>
+          <option value="family conversations">Family conversations</option>
+          <option value="friendships">Friendships</option>
+          <option value="shared living">Shared living</option>
+          <option value="class discussions">Class discussions</option>
+        </select>
+      </div>
+
+      <div class="button-row">
+        <div></div>
+        <button id="startBtn">Start Quiz</button>
+      </div>
+    </section>
+
+
+    <section id="page2" class="page">
+      <h2>Page 2: Quiz</h2>
+      <p>Answer all 8 questions.</p>
+
+      <div class="progress-box">
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="quizContainer"></div>
+
+      <div class="button-row">
+        <button id="backToIntro">Back</button>
+        <button id="toResearch">Continue</button>
+      </div>
+    </section>
+
+ 
+    <section id="page3" class="page">
+      <h2>Page 3: Project Purpose + Research</h2>
+
+      <div class="graybox">
+        <p>This tool is inspired by the idea of useful art: art that does not only represent a problem, but creates a usable system, framework, or intervention that people can engage with in daily life.</p>
+
+        <p>This project focuses on how polarization can appear in everyday situations through caution, silence, mediation, and emotional fatigue. Instead of asking about political beliefs directly, it asks how people behave in tense interactions.</p>
+      </div>
+
+      <div class="graybox">
+        <h3>Research Direction</h3>
+        <ul>
+          <li>Research in the U.S. shows growing political hostility and emotional exhaustion around disagreement.</li>
+          <li>Research in South Korea also shows strong social and political conflict, including generational and gender division.</li>
+          <li>This tool focuses on the everyday emotional labor created by these conditions.</li>
+        </ul>
+      </div>
+
+      <div class="button-row">
+        <button id="backToQuiz">Back</button>
+        <button id="seeResult">See Result</button>
+      </div>
+    </section>
+
+
+    <section id="page4" class="page">
+      <h2>Page 4: Result</h2>
+
+      <p><strong>Context:</strong> <span id="resultContext"></span></p>
+      <p><strong>Your Score:</strong> <span id="resultScore"></span> / 16</p>
+
+      <div id="resultBox" class="result-box"></div>
+
+      <div class="graybox">
+        <h3>Practical Scripts</h3>
+        <ul>
+          <li>“I want to continue this conversation, but I need us to slow down.”</li>
+          <li>“I feel like I’ve been carrying a lot of the emotional work here.”</li>
+          <li>“I don’t want to keep smoothing this over by myself.”</li>
+        </ul>
+      </div>
+
+      <div class="button-row">
+        <button id="restartBtn">Restart</button>
+        <button id="clearBtn">Clear Saved Data</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Graybox prototype for Project 4</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
